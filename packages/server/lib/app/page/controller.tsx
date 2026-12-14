@@ -3,6 +3,7 @@ import { Context } from "@fastr/core";
 import { inject, injectable } from "@fastr/invert";
 import { CanonicalHandler } from "@fastr/middleware-canonical";
 import { type RouterState } from "@fastr/middleware-router";
+import { Env } from "@keybr/config";
 import { defaultLocale, loadIntl, PreferredLocaleContext } from "@keybr/intl";
 import { Shell, View } from "@keybr/pages-server";
 import {
@@ -189,12 +190,14 @@ export class Controller {
   ): Promise<PageData> {
     const { user, publicUser } = ctx.state;
     const settings = user != null ? await this.database.get(user.id!) : null;
+    const defaultSettings = loadDefaultSettings();
     return {
       base: this.canonicalUrl,
       locale,
       user: user?.toDetails() ?? null,
       publicUser,
       settings: settings?.toJSON() ?? null,
+      defaultSettings,
     };
   }
 
@@ -225,6 +228,26 @@ export class Controller {
       </RawIntlProvider>,
     );
   }
+}
+
+function loadDefaultSettings(): Record<string, unknown> | null {
+  const raw = Env.getString("DEFAULT_SETTINGS_JSON", "").trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (
+      parsed != null &&
+      typeof parsed === "object" &&
+      !Array.isArray(parsed)
+    ) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // Ignore invalid JSON.
+  }
+  return null;
 }
 
 function themePrefs(ctx: Context<RouterState & AuthState>): ThemePrefs {

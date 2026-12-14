@@ -32,6 +32,10 @@ export type PageData = {
    * Serialized user settings.
    */
   readonly settings: unknown | null;
+  /**
+   * Optional server-configured default settings (from DEFAULT_SETTINGS_JSON).
+   */
+  readonly defaultSettings?: Record<string, unknown> | null;
 };
 
 export type UserDetails = {

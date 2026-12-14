@@ -50,8 +50,9 @@ export function makeKeyComponent(
     ),
   );
   if (shape.homing) {
+    const bumpY = !isOverlay && layerKey?.hold != null ? h - 14 : h - 5;
     children.push(
-      <circle className={styles.bump} cx={w / 2} cy={h - 5} r={3} />,
+      <circle className={styles.bump} cx={w / 2} cy={bumpY} r={2.5} />,
     );
   }
   if (isOverlay) {
@@ -167,12 +168,13 @@ export function makeKeyComponent(
         );
       }
       if (layerKey.hold != null) {
+        const hasBottomLeft = ta && !ab && a !== 0x0020;
         children.push(
           makeLabel(
             {
               text: layerKey.hold,
-              pos: [w / 2, h - 7],
-              align: ["m", "m"],
+              pos: hasBottomLeft ? [w - 3, h - 6] : [w / 2, h - 6],
+              align: hasBottomLeft ? ["e", "m"] : ["m", "m"],
             },
             styles.holdSymbol,
           ),

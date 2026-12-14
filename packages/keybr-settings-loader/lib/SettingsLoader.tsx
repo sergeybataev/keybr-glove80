@@ -1,5 +1,5 @@
 import { LoadingProgress, usePageData } from "@keybr/pages-shared";
-import { type SettingsStorage } from "@keybr/settings";
+import { Settings, type SettingsStorage } from "@keybr/settings";
 import { type ReactNode, useMemo } from "react";
 import { useLoader } from "./internal/loader.ts";
 import { SettingsProvider } from "./internal/SettingsProvider.tsx";
@@ -28,7 +28,10 @@ export function SettingsLoader({
 function useSettingsStorage(): SettingsStorage {
   const pageData = usePageData();
   return useMemo(() => {
-    const { publicUser, settings } = pageData;
+    const { publicUser, settings, defaultSettings } = pageData;
+    if (defaultSettings != null) {
+      Settings.addDefaults(new Settings(defaultSettings));
+    }
     return openSettingsStorage(publicUser.id, settings);
   }, [pageData]);
 }
