@@ -1,6 +1,21 @@
+# keybr-glove80 — [keybr.com](https://www.keybr.com/) with MoErgo Glove80 & Glorious Engrammer v52 Layer Hints
+
+Fork of [aradzie/keybr.com](https://github.com/aradzie/keybr.com) adding native **MoErgo Glove80** 80-key split contoured geometry and **Sunaku's Glorious Engrammer v52** multi-layer hints:
+
+* **Full 80-key Glove80 geometry** with columnar stagger and angled 6-key thumb clusters (`Geometry.GLOVE80`).
+* **Glorious Engrammer v52 layouts** generated from `sunaku/glove80-keymaps` `v52`:
+  * `Glove80 v52 (QWERTY)` (English)
+  * `Glove80 v52 (Enthium v14)` (English, with `R` on right thumb and `Space` on left thumb)
+  * `Glove80 v52 (ЙЦУКЕН)` (Russian, with `Х Ъ Ё` on right bottom satellite row and `Caps` on left outer home key)
+* **Auto-switching Symbol layer hints:** When the next character in a lesson lives on the Symbol layer (`{ } [ ] ( ) = + - _ ; : ' " / \ | ~` etc.), the virtual Glove80 flips to the Symbol layer and highlights both the purple **Space/Symbol thumb key** and the target key.
+* **Interactive layer preview:** Hover or click the purple thumb keys (or the layer pill bar below the keyboard) to inspect `Base`, `Symbol`, `Number`, `Cursor`, `Function`, `Mouse`, and `System` layers — just like [Sunaku's interactive layer map](https://sunaku.github.io/moergo-glove80-keyboard.html#layers).
+* **Re-generatable:** Run `python3 scripts/generate-glove80-v52.py` to refresh layouts from `sunaku/glove80-keymaps`.
+
+---
+
 [![CI](https://github.com/aradzie/keybr.com/actions/workflows/ci.yml/badge.svg)](https://github.com/aradzie/keybr.com/actions/workflows/ci.yml)
 
-# [keybr.com](https://www.keybr.com/) is not (just) a typing test
+## About [keybr.com](https://www.keybr.com/)
 
 <p align="center">
     <img src="assets/screenshot.png" alt="screenshot" width="600"/>

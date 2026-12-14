@@ -2,6 +2,7 @@ import {
   type Keyboard,
   type KeyCombo,
   type KeyShape,
+  type LayerId,
   useKeyboard,
 } from "@keybr/keyboard";
 import { Tasks } from "@keybr/lang";
@@ -13,9 +14,11 @@ import { getKeyCenter, Surface } from "./shapes.tsx";
 export const PointersLayer = memo(function PointersLayer({
   suffix,
   delay = 1000,
+  onActiveLayerChange,
 }: {
   readonly suffix: readonly CodePoint[];
   readonly delay?: number;
+  readonly onActiveLayerChange?: (layerId: LayerId | null) => void;
 }): ReactNode {
   const keyboard = useKeyboard();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -23,18 +26,20 @@ export const PointersLayer = memo(function PointersLayer({
   useEffect(() => {
     const tasks = new Tasks();
     setCombo(null);
+    onActiveLayerChange?.(null);
     if (suffix.length > 0) {
-      const combo = keyboard.getCombo(suffix[0]);
-      if (combo != null) {
+      const nextCombo = keyboard.getCombo(suffix[0]);
+      if (nextCombo != null) {
         tasks.delayed(delay, () => {
-          setCombo(combo);
+          setCombo(nextCombo);
+          onActiveLayerChange?.(nextCombo.layerId);
         });
       }
     }
     return () => {
       tasks.cancelAll();
     };
-  }, [keyboard, suffix, delay]);
+  }, [keyboard, suffix, delay, onActiveLayerChange]);
   useEffect(() => {
     const svg = svgRef.current;
     if (svg != null) {
@@ -52,6 +57,12 @@ function pointers(keyboard: Keyboard, combo: KeyCombo | null): ReactNode[] {
     const shape = keyboard.getShape(combo.id);
     if (shape != null) {
       children.unshift(pointer(shape, styles.pointer));
+      for (const triggerKeyId of combo.layerTriggerKeys) {
+        const triggerShape = keyboard.getShape(triggerKeyId);
+        if (triggerShape != null) {
+          children.unshift(pointer(triggerShape, styles.layerPointer));
+        }
+      }
       if (combo.modifier.shift) {
         const l = keyboard.getShape("ShiftLeft");
         const r = keyboard.getShape("ShiftRight");

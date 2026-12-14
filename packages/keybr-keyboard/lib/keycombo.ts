@@ -1,6 +1,6 @@
 import { type CodePoint, type HasCodePoint } from "@keybr/unicode";
 import { type KeyModifier } from "./keymodifier.ts";
-import { type KeyId } from "./types.ts";
+import { type KeyId, type LayerId } from "./types.ts";
 
 export class KeyCombo implements HasCodePoint {
   readonly complexity: number;
@@ -12,6 +12,8 @@ export class KeyCombo implements HasCodePoint {
     readonly id: KeyId,
     readonly modifier: KeyModifier,
     readonly prefix: KeyCombo | null = null,
+    readonly layerId: LayerId | null = null,
+    readonly layerTriggerKeys: readonly KeyId[] = [],
   ) {
     let complexity = 0;
     let shift = false;

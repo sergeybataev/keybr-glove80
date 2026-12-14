@@ -3,6 +3,7 @@ import { ANSI_101 } from "./geometry/ansi_101.ts";
 import { ANSI_101_FULL } from "./geometry/ansi_101_full.ts";
 import { BRAZILIAN_104 } from "./geometry/brazilian_104.ts";
 import { BRAZILIAN_104_FULL } from "./geometry/brazilian_104_full.ts";
+import { GLOVE80 } from "./geometry/glove80.ts";
 import { ISO_102 } from "./geometry/iso_102.ts";
 import { ISO_102_FULL } from "./geometry/iso_102_full.ts";
 import { JAPANESE_106 } from "./geometry/japanese_106.ts";
@@ -48,6 +49,8 @@ import { LAYOUT_EN_FOCAL } from "./layout/en_focal.ts";
 import { LAYOUT_EN_GALLIUM } from "./layout/en_gallium.ts";
 import { LAYOUT_EN_GALLIUM_MATRIX } from "./layout/en_gallium_matrix.ts";
 import { LAYOUT_EN_GALLIUM_NL } from "./layout/en_gallium_nl.ts";
+import { LAYOUT_EN_GLOVE80_ENTHIUM } from "./layout/en_glove80_enthium.ts";
+import { LAYOUT_EN_GLOVE80_QWERTY } from "./layout/en_glove80_qwerty.ts";
 import { LAYOUT_EN_GRAPHITE } from "./layout/en_graphite.ts";
 import { LAYOUT_EN_GRAPHITE_ANGLE_KP } from "./layout/en_graphite_angle_kp.ts";
 import { LAYOUT_EN_HALMAK } from "./layout/en_halmak.ts";
@@ -80,6 +83,11 @@ import { LAYOUT_FR_ERGO_L } from "./layout/fr_ergo_l.ts";
 import { LAYOUT_FR_ERGOPTI } from "./layout/fr_ergopti.ts";
 import { LAYOUT_FR_FR } from "./layout/fr_fr.ts";
 import { LAYOUT_FR_OPTIMOT_ERGO } from "./layout/fr_optimot_ergo.ts";
+import {
+  LAYERS_EN_GLOVE80_ENTHIUM,
+  LAYERS_EN_GLOVE80_QWERTY,
+  LAYERS_RU_GLOVE80_JCUKEN,
+} from "./layout/glove80_v52_layers.ts";
 import { LAYOUT_HE_IL } from "./layout/he_il.ts";
 import { LAYOUT_HE_IL_ARKN } from "./layout/he_il_arkn.ts";
 import { LAYOUT_HU_HU } from "./layout/hu_hu.ts";
@@ -102,6 +110,7 @@ import { LAYOUT_PL_PL } from "./layout/pl_pl.ts";
 import { LAYOUT_PT_BR } from "./layout/pt_br.ts";
 import { LAYOUT_PT_PT } from "./layout/pt_pt.ts";
 import { LAYOUT_RO_RO } from "./layout/ro_ro.ts";
+import { LAYOUT_RU_GLOVE80_JCUKEN } from "./layout/ru_glove80_jcuken.ts";
 import { LAYOUT_RU_RU } from "./layout/ru_ru.ts";
 import { LAYOUT_RU_STATICA_3X5 } from "./layout/ru_statica_3x5.ts";
 import { LAYOUT_SL_SI } from "./layout/sl_si.ts";
@@ -114,7 +123,11 @@ import { LAYOUT_TR_TR_Q } from "./layout/tr_tr_q.ts";
 import { LAYOUT_UK_UA } from "./layout/uk_ua.ts";
 import { nullMod, remapZones } from "./mod.ts";
 import { KeyboardOptions } from "./settings.ts";
-import { type CharacterDict, type GeometryDict } from "./types.ts";
+import {
+  type CharacterDict,
+  type GeometryDict,
+  type KeyboardLayerDef,
+} from "./types.ts";
 
 const layouts = new Map<Layout, CharacterDict>([
   [Layout.AR_SA, LAYOUT_AR_SA],
@@ -153,6 +166,8 @@ const layouts = new Map<Layout, CharacterDict>([
   [Layout.EN_GALLIUM, LAYOUT_EN_GALLIUM],
   [Layout.EN_GALLIUM_MATRIX, LAYOUT_EN_GALLIUM_MATRIX],
   [Layout.EN_GALLIUM_NL, LAYOUT_EN_GALLIUM_NL],
+  [Layout.EN_GLOVE80_ENTHIUM, LAYOUT_EN_GLOVE80_ENTHIUM],
+  [Layout.EN_GLOVE80_QWERTY, LAYOUT_EN_GLOVE80_QWERTY],
   [Layout.EN_GRAPHITE, LAYOUT_EN_GRAPHITE],
   [Layout.EN_GRAPHITE_ANGLE_KP, LAYOUT_EN_GRAPHITE_ANGLE_KP],
   [Layout.EN_HALMAK, LAYOUT_EN_HALMAK],
@@ -210,6 +225,7 @@ const layouts = new Map<Layout, CharacterDict>([
   [Layout.PT_BR, LAYOUT_PT_BR],
   [Layout.PT_PT, LAYOUT_PT_PT],
   [Layout.RO_RO, LAYOUT_RO_RO],
+  [Layout.RU_GLOVE80_JCUKEN, LAYOUT_RU_GLOVE80_JCUKEN],
   [Layout.RU_RU, LAYOUT_RU_RU],
   [Layout.RU_STATICA_3X5, LAYOUT_RU_STATICA_3X5],
   [Layout.SL_SI, LAYOUT_SL_SI],
@@ -222,11 +238,18 @@ const layouts = new Map<Layout, CharacterDict>([
   [Layout.UK_UA, LAYOUT_UK_UA],
 ]);
 
+const layoutLayers = new Map<Layout, readonly KeyboardLayerDef[]>([
+  [Layout.EN_GLOVE80_QWERTY, LAYERS_EN_GLOVE80_QWERTY],
+  [Layout.EN_GLOVE80_ENTHIUM, LAYERS_EN_GLOVE80_ENTHIUM],
+  [Layout.RU_GLOVE80_JCUKEN, LAYERS_RU_GLOVE80_JCUKEN],
+]);
+
 const geometries = new Map<Geometry, GeometryDict>([
   [Geometry.ANSI_101, ANSI_101],
   [Geometry.ANSI_101_FULL, ANSI_101_FULL],
   [Geometry.BRAZILIAN_104, BRAZILIAN_104],
   [Geometry.BRAZILIAN_104_FULL, BRAZILIAN_104_FULL],
+  [Geometry.GLOVE80, GLOVE80],
   [Geometry.ISO_102, ISO_102],
   [Geometry.ISO_102_FULL, ISO_102_FULL],
   [Geometry.JAPANESE_106, JAPANESE_106],
@@ -270,5 +293,6 @@ function loadImpl(
   if (layout.mod === nullMod && zones !== ZoneMod.STANDARD) {
     geometryDict = remapZones(geometryDict, zones.mod);
   }
-  return new Keyboard(layout, geometry, characterDict, geometryDict);
+  const layers = layoutLayers.get(layout) ?? [];
+  return new Keyboard(layout, geometry, characterDict, geometryDict, layers);
 }

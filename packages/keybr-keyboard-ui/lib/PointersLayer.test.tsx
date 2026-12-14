@@ -83,3 +83,30 @@ test("with modifiers", (ctx) => {
 
   r.unmount();
 });
+
+test("with Glove80 symbol layer trigger", (ctx) => {
+  ctx.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const keyboard = loadKeyboard(Layout.EN_GLOVE80_QWERTY);
+  let activeLayer: string | null = null;
+
+  const r = render(
+    <KeyboardContext.Provider value={keyboard}>
+      <PointersLayer
+        suffix={[/* "{" */ 0x007b]}
+        onActiveLayerChange={(id) => {
+          activeLayer = id;
+        }}
+      />
+    </KeyboardContext.Provider>,
+  );
+
+  act(() => {
+    ctx.mock.timers.runAll();
+  });
+
+  equal(r.container.querySelectorAll("circle").length, 2);
+  equal(activeLayer, "symbol");
+
+  r.unmount();
+});

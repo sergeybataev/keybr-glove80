@@ -178,9 +178,9 @@
 - `0xbd`: Armenian/Armenian Typewriter
 - `0xbe`: Armenian/Armenian Eastern
 - `0xbf`:
-- `0xc0`:
-- `0xc1`:
-- `0xc2`:
+- `0xc0`: English/Glove80 v52 (QWERTY)
+- `0xc1`: English/Glove80 v52 (Enthium v14)
+- `0xc2`: Russian/Glove80 v52 (ЙЦУКЕН)
 - `0xc3`:
 - `0xc4`:
 - `0xc5`:
@@ -243,7 +243,7 @@
 - `0xfe`:
 - `0xff`:
 
-98 allocated identifiers
+101 allocated identifiers
 
-142 free identifiers
+139 free identifiers
 

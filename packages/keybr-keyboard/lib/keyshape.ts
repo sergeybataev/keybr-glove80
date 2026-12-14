@@ -34,6 +34,12 @@ export class KeyShape {
   readonly w: number;
   /** Key height. */
   readonly h: number;
+  /** Optional rotation in degrees. */
+  readonly rotate: number;
+  /** Optional rotation center X (in key units). */
+  readonly rx: number | null;
+  /** Optional rotation center Y (in key units). */
+  readonly ry: number | null;
   /** Key labels. */
   readonly labels: readonly LabelShape[];
   /** Key shape SVG path. */
@@ -62,13 +68,17 @@ export class KeyShape {
     geometryConf: GeometryDict["keyId"],
     characterConf: CharacterDict["keyId"] | null,
   ) {
-    const { x, y, w, h, labels, shape, zones, homing } = geometryConf;
+    const { x, y, w, h, rotate, rx, ry, labels, shape, zones, homing } =
+      geometryConf;
     const [a, b, c, d] = characterConf ?? [];
     this.id = id;
     this.x = x;
     this.y = y;
     this.w = w ?? 1;
     this.h = h ?? 1;
+    this.rotate = rotate ?? 0;
+    this.rx = rx ?? null;
+    this.ry = ry ?? null;
     this.labels = labels ?? [];
     this.shape = shape ?? null;
     this.zones = zones ?? [];

@@ -10,7 +10,9 @@ import {
   type CharacterDict,
   type DeadCharacter,
   type GeometryDict,
+  type KeyboardLayerDef,
   type KeyId,
+  type LayerId,
   type WeightedCodePointSet,
   type ZoneFilter,
   type ZoneId,
@@ -21,17 +23,23 @@ export class Keyboard {
   readonly combos: ReadonlyMap<CodePoint, KeyCombo>;
   readonly shapes: ReadonlyMap<KeyId, KeyShape>;
   readonly zones: ReadonlyMap<ZoneId, readonly KeyShape[]>;
+  readonly layers: readonly KeyboardLayerDef[];
+  readonly #layerMap: ReadonlyMap<LayerId, KeyboardLayerDef>;
+  readonly #triggerMap: ReadonlyMap<KeyId, KeyboardLayerDef>;
 
   constructor(
     readonly layout: Layout,
     readonly geometry: Geometry,
     readonly characterDict: CharacterDict,
     readonly geometryDict: GeometryDict,
+    layers: readonly KeyboardLayerDef[] = [],
   ) {
     const characters = new Map<KeyId, KeyCharacters>();
     const combos = new Map<CodePoint, KeyCombo>();
     const shapes = new Map<KeyId, KeyShape>();
     const zones = new Map<ZoneId, KeyShape[]>();
+    const layerMap = new Map<LayerId, KeyboardLayerDef>();
+    const triggerMap = new Map<KeyId, KeyboardLayerDef>();
 
     for (const [id, [a = null, b = null, c = null, d = null]] of Object.entries(
       characterDict,
@@ -69,6 +77,48 @@ export class Keyboard {
       }
     }
 
+    for (const layer of layers) {
+      layerMap.set(layer.id, layer);
+      for (const triggerKey of layer.triggerKeys) {
+        if (!triggerMap.has(triggerKey)) {
+          triggerMap.set(triggerKey, layer);
+        }
+      }
+      if (layer.hintable) {
+        const seenInLayer = new Set<CodePoint>();
+        for (const [keyId, keyDef] of Object.entries(layer.keys)) {
+          if (keyDef.chars == null) {
+            continue;
+          }
+          const [a = null, b = null] = keyDef.chars;
+          if (KeyCharacters.isCodePoint(a) && !seenInLayer.has(a)) {
+            seenInLayer.add(a);
+            addLayerCombo(
+              combos,
+              a,
+              keyId,
+              KeyModifier.None,
+              layer.id,
+              layer.triggerKeys,
+              Boolean(layer.preferSymbols),
+            );
+          }
+          if (KeyCharacters.isCodePoint(b) && !seenInLayer.has(b)) {
+            seenInLayer.add(b);
+            addLayerCombo(
+              combos,
+              b,
+              keyId,
+              KeyModifier.Shift,
+              layer.id,
+              layer.triggerKeys,
+              Boolean(layer.preferSymbols),
+            );
+          }
+        }
+      }
+    }
+
     for (const [id, data] of Object.entries(
       layout.mod(geometry, geometryDict),
     )) {
@@ -89,6 +139,17 @@ export class Keyboard {
     this.combos = combos;
     this.shapes = shapes;
     this.zones = zones;
+    this.layers = layers;
+    this.#layerMap = layerMap;
+    this.#triggerMap = triggerMap;
+  }
+
+  getLayer(id: LayerId): KeyboardLayerDef | null {
+    return this.#layerMap.get(id) ?? null;
+  }
+
+  getLayerForTrigger(id: KeyId): KeyboardLayerDef | null {
+    return this.#triggerMap.get(id) ?? null;
   }
 
   getCharacters(id: KeyId): KeyCharacters | null {
@@ -171,6 +232,50 @@ function addCombo(
   modifier: KeyModifier,
 ): void {
   setCombo(map, new KeyCombo(character, id, modifier));
+}
+
+function isPreferableSymbol(codePoint: CodePoint): boolean {
+  if (codePoint < 0x21 || codePoint > 0x7e) {
+    return false;
+  }
+  // Keep digits, ASCII letters, comma, and period on the base layer.
+  if (
+    (codePoint >= 0x30 && codePoint <= 0x39) ||
+    (codePoint >= 0x41 && codePoint <= 0x5a) ||
+    (codePoint >= 0x61 && codePoint <= 0x7a) ||
+    codePoint === 0x2c ||
+    codePoint === 0x2e
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function addLayerCombo(
+  map: Map<CodePoint, KeyCombo>,
+  character: CodePoint,
+  id: KeyId,
+  modifier: KeyModifier,
+  layerId: LayerId,
+  triggerKeys: readonly KeyId[],
+  preferSymbols: boolean,
+): void {
+  const combo = new KeyCombo(
+    character,
+    id,
+    modifier,
+    null,
+    layerId,
+    triggerKeys,
+  );
+  const existing = map.get(character);
+  if (existing == null) {
+    map.set(character, combo);
+    return;
+  }
+  if (preferSymbols && isPreferableSymbol(character)) {
+    map.set(character, combo);
+  }
 }
 
 function addDeadCombo(

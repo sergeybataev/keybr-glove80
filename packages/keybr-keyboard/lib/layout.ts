@@ -1301,6 +1301,33 @@ export class Layout implements XEnumItem {
     /* emulate= */ false,
     /* geometries= */ new Enum(Geometry.MATRIX),
   );
+  static readonly EN_GLOVE80_QWERTY = new Layout(
+    /* id= */ "en-glove80-qwerty",
+    /* xid= */ 0xc0,
+    /* name= */ "Glove80 v52 (QWERTY)",
+    /* family= */ "qwerty",
+    /* language= */ Language.EN,
+    /* emulate= */ true,
+    /* geometries= */ new Enum(Geometry.GLOVE80),
+  );
+  static readonly EN_GLOVE80_ENTHIUM = new Layout(
+    /* id= */ "en-glove80-enthium",
+    /* xid= */ 0xc1,
+    /* name= */ "Glove80 v52 (Enthium v14)",
+    /* family= */ "enthium",
+    /* language= */ Language.EN,
+    /* emulate= */ true,
+    /* geometries= */ new Enum(Geometry.GLOVE80),
+  );
+  static readonly RU_GLOVE80_JCUKEN = new Layout(
+    /* id= */ "ru-glove80-jcuken",
+    /* xid= */ 0xc2,
+    /* name= */ "Glove80 v52 (ЙЦУКЕН)",
+    /* family= */ "jcuken",
+    /* language= */ Language.RU,
+    /* emulate= */ true,
+    /* geometries= */ new Enum(Geometry.GLOVE80),
+  );
   static readonly EN_NIGHT_MATRIX = new Layout(
     /* id= */ "en-night-matrix",
     /* xid= */ 0xa9,
@@ -1444,6 +1471,8 @@ export class Layout implements XEnumItem {
     Layout.EN_ENTHIUM_V11,
     Layout.EN_ENTHIUM_V13,
     Layout.EN_ENTHIUM_V14,
+    Layout.EN_GLOVE80_QWERTY,
+    Layout.EN_GLOVE80_ENTHIUM,
     Layout.EN_KUNTEM,
     Layout.EN_UK,
     Layout.EN_JP,
@@ -1499,6 +1528,7 @@ export class Layout implements XEnumItem {
     Layout.SV_SE,
     Layout.UK_UA,
     Layout.RU_RU,
+    Layout.RU_GLOVE80_JCUKEN,
     Layout.RU_STATICA_3X5,
     Layout.TR_TR_Q,
     Layout.TR_TR_F,

@@ -18,6 +18,16 @@
   font-size: 11px;
 }
 
+.layerPrimarySymbol {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.holdSymbol {
+  opacity: 0.78;
+  font-size: 7.5px;
+}
+
 .deadSymbol {
   fill: var(--KeyboardKey-symbol--dead__color);
   font-family: sans-serif;
@@ -107,4 +117,119 @@
   .symbol {
     /* Empty. */
   }
+}
+
+.inactiveLayerKey {
+  opacity: 0.24;
+}
+
+.layerActivator {
+  cursor: pointer;
+
+  .button {
+    stroke: #9575cd;
+    stroke-width: 1.5px;
+  }
+}
+
+.accentLayer {
+  .button {
+    fill: rgba(149, 117, 205, 0.36);
+  }
+}
+
+.accentLower {
+  .button {
+    fill: rgba(255, 138, 101, 0.3);
+  }
+}
+
+.accentShift {
+  .button {
+    fill: rgba(255, 202, 40, 0.28);
+  }
+}
+
+.accentCtrl {
+  .button {
+    fill: rgba(156, 204, 101, 0.28);
+  }
+}
+
+.accentAlt {
+  .button {
+    fill: rgba(100, 181, 246, 0.28);
+  }
+}
+
+.accentGui {
+  .button {
+    fill: rgba(239, 154, 154, 0.3);
+  }
+}
+
+.accentBracket {
+  .button {
+    fill: rgba(100, 181, 246, 0.34);
+  }
+}
+
+.accentOperator {
+  .button {
+    fill: rgba(129, 199, 132, 0.32);
+  }
+}
+
+.accentPunctuation {
+  .button {
+    fill: rgba(200, 230, 201, 0.28);
+  }
+}
+
+.accentQuote {
+  .button {
+    fill: rgba(240, 98, 146, 0.28);
+  }
+}
+
+.accentNumber {
+  .button {
+    fill: rgba(100, 181, 246, 0.32);
+  }
+}
+
+.accentNav {
+  .button {
+    fill: rgba(77, 182, 172, 0.32);
+  }
+}
+
+.accentMuted {
+  .button {
+    opacity: 0.6;
+  }
+}
+
+.layerBannerBox {
+  fill: var(--KeyboardKey-button__color);
+  fill-opacity: 0.45;
+  stroke: #9575cd;
+  stroke-opacity: 0.45;
+  stroke-width: 1px;
+}
+
+.layerBannerTitle {
+  fill: var(--KeyboardKey-symbol__color);
+  font-family: var(--default-font-family);
+  font-size: 13px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.layerBannerHint {
+  fill: var(--KeyboardKey-symbol__color);
+  opacity: 0.72;
+  font-family: var(--default-font-family);
+  font-size: 9px;
+  user-select: none;
 }

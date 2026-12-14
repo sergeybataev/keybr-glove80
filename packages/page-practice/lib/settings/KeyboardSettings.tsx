@@ -4,17 +4,23 @@ import {
   Geometry,
   KeyboardOptions,
   keyboardProps,
+  type KeyId,
   Language,
+  type LayerId,
   Layout,
   useFormattedNames,
   useKeyboard,
   ZoneMod,
 } from "@keybr/keyboard";
-import { KeyLayer, PointersLayer, VirtualKeyboard } from "@keybr/keyboard-ui";
+import {
+  KeyLayer,
+  LayerBar,
+  PointersLayer,
+  VirtualKeyboard,
+} from "@keybr/keyboard-ui";
 import { Tasks } from "@keybr/lang";
 import { useSettings } from "@keybr/settings";
 import { ModifierState, useDepressedKeys } from "@keybr/textinput-events";
-import { type CodePoint } from "@keybr/unicode";
 import {
   CheckBox,
   Description,
@@ -24,7 +30,14 @@ import {
   FieldSet,
   OptionList,
 } from "@keybr/widget";
-import { memo, type ReactNode, useEffect, useState } from "react";
+import {
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
 export function KeyboardSettings(): ReactNode {
@@ -103,13 +116,19 @@ function LayoutProp(): ReactNode {
             }))}
             value={options.layout.id}
             onSelect={(id) => {
-              updateSettings(
-                options
-                  .withLayout(Layout.ALL.get(id))
-                  .withGeometry(options.geometry)
-                  .withZones(options.zones)
-                  .save(settings),
-              );
+              const selectedLayout = Layout.ALL.get(id);
+              let nextSettings = options
+                .withLayout(selectedLayout)
+                .withGeometry(options.geometry)
+                .withZones(options.zones)
+                .save(settings);
+              if (selectedLayout.geometries.has(Geometry.GLOVE80)) {
+                nextSettings = nextSettings.set(
+                  keyboardProps.emulation,
+                  Emulation.Reverse,
+                );
+              }
+              updateSettings(nextSettings);
             }}
           />
         </Field>
@@ -277,26 +296,97 @@ const KeyboardPreview = memo(function KeyboardPreview(): ReactNode {
   const depressedKeys = useDepressedKeys(settings, keyboard);
   const colors = settings.get(keyboardProps.colors);
   const pointers = settings.get(keyboardProps.pointers);
+  const [hintedLayerId, setHintedLayerId] = useState<LayerId | null>(null);
+  const [pinnedLayerId, setPinnedLayerId] = useState<LayerId | null>(null);
+  const [hoveredLayerId, setHoveredLayerId] = useState<LayerId | null>(null);
+
+  const hasLayers = keyboard.layers.length > 0;
+  const activeLayerId = hasLayers
+    ? (hoveredLayerId ?? pinnedLayerId ?? hintedLayerId ?? "base")
+    : null;
+
+  const handleKeyHoverIn = useCallback(
+    (key: KeyId) => {
+      if (!hasLayers) {
+        return;
+      }
+      const layer = keyboard.getLayerForTrigger(key);
+      if (layer != null) {
+        setHoveredLayerId(layer.id);
+      }
+    },
+    [hasLayers, keyboard],
+  );
+
+  const handleKeyHoverOut = useCallback(
+    (key: KeyId) => {
+      if (!hasLayers) {
+        return;
+      }
+      const layer = keyboard.getLayerForTrigger(key);
+      if (layer != null) {
+        setHoveredLayerId((prev) => (prev === layer.id ? null : prev));
+      }
+    },
+    [hasLayers, keyboard],
+  );
+
+  const handleKeyClick = useCallback(
+    (key: KeyId) => {
+      if (!hasLayers) {
+        return;
+      }
+      const layer = keyboard.getLayerForTrigger(key);
+      if (layer != null) {
+        setPinnedLayerId((prev) => (prev === layer.id ? null : layer.id));
+      }
+    },
+    [hasLayers, keyboard],
+  );
+
   return (
-    <VirtualKeyboard keyboard={keyboard} height="16rem">
-      <KeyLayer
-        depressedKeys={depressedKeys}
-        toggledKeys={ModifierState.modifiers}
-        showColors={colors}
-      />
-      {pointers && <PointersPreview />}
-    </VirtualKeyboard>
+    <div>
+      <VirtualKeyboard
+        keyboard={keyboard}
+        height={hasLayers ? "22rem" : "16rem"}
+      >
+        <KeyLayer
+          depressedKeys={depressedKeys}
+          toggledKeys={ModifierState.modifiers}
+          showColors={colors}
+          activeLayerId={activeLayerId}
+          onKeyHoverIn={hasLayers ? handleKeyHoverIn : undefined}
+          onKeyHoverOut={hasLayers ? handleKeyHoverOut : undefined}
+          onKeyClick={hasLayers ? handleKeyClick : undefined}
+        />
+        {pointers && (
+          <PointersPreview
+            key={`${keyboard.layout.id}:${keyboard.geometry.id}`}
+            onActiveLayerChange={hasLayers ? setHintedLayerId : undefined}
+          />
+        )}
+      </VirtualKeyboard>
+      {hasLayers && (
+        <LayerBar
+          keyboard={keyboard}
+          pinnedLayerId={pinnedLayerId}
+          activeLayerId={activeLayerId}
+          onSelectLayer={setPinnedLayerId}
+          onHoverLayer={setHoveredLayerId}
+        />
+      )}
+    </div>
   );
 });
 
-const PointersPreview = memo(function PointersPreview(): ReactNode {
+const PointersPreview = memo(function PointersPreview({
+  onActiveLayerChange,
+}: {
+  readonly onActiveLayerChange?: (layerId: LayerId | null) => void;
+}): ReactNode {
   const keyboard = useKeyboard();
+  const suffix = useMemo(() => keyboard.getExampleLetters(), [keyboard]);
   const [index, setIndex] = useState(0);
-  const [suffix, setSuffix] = useState<CodePoint[]>([]);
-  useEffect(() => {
-    setIndex(0);
-    setSuffix(keyboard.getExampleLetters());
-  }, [keyboard]);
   useEffect(() => {
     const tasks = new Tasks();
     tasks.delayed(1000, () => {
@@ -310,5 +400,11 @@ const PointersPreview = memo(function PointersPreview(): ReactNode {
       tasks.cancelAll();
     };
   }, [index, suffix]);
-  return <PointersLayer suffix={suffix.slice(index)} delay={10} />;
+  return (
+    <PointersLayer
+      suffix={suffix.slice(index)}
+      delay={10}
+      onActiveLayerChange={onActiveLayerChange}
+    />
+  );
 });
